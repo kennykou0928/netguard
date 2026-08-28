@@ -26,7 +26,7 @@ jobs:
 
       - name: 安裝 Pester 5
         shell: pwsh
-        run: Install-Module -Name Pester -Force -SkipPublisherCheck -Scope CurrentUser
+        run: Install-Module -Name Pester -RequiredVersion 5.7.1 -Force -SkipPublisherCheck -Scope CurrentUser
 
       - name: Run PSScriptAnalyzer
         shell: pwsh
@@ -49,12 +49,13 @@ jobs:
       - name: Run Pester
         shell: pwsh
         run: |
-          Import-Module Pester
+          Import-Module Pester -RequiredVersion 5.7.1
           $config = New-PesterConfiguration
           $config.Run.Path = "./tests"
+          $config.Run.PassThru = $true
           $config.Output.Verbosity = "Detailed"
-          $r = Invoke-Pester -Configuration $config -PassThru
-          if ($r.FailedCount -gt 0) {
-              Write-Host "::error::Pester failed $($r.FailedCount) test(s)"
+          $r = Invoke-Pester -Configuration $config
+          if ($r.FailedCount -gt 0 -or $r.FailedContainersCount -gt 0) {
+              Write-Host "::error::Pester failed $($r.FailedCount) test(s), $($r.FailedContainersCount) container(s)"
               exit 1
           }
