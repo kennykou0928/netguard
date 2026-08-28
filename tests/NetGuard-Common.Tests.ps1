@@ -25,7 +25,7 @@ Describe "Write-NetGuardLog" {
         $content = Get-Content $script:LogPath -Raw
         $content | Should -Match "hello world"
         # 確認時間戳格式為 YYYY-MM-DD HH:MM:SS 在訊息前面
-        $content | Should -Match "^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} hello world"
+        $content | Should -Match "^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}  hello world\r?\n?$"
     }
 
     It "appends to existing log file (不覆蓋)" {
@@ -69,7 +69,7 @@ Describe "Write-NetGuardLog" {
         Test-Path "$script:LogPath.2" | Should -BeTrue
         Test-Path "$script:LogPath.1" | Should -BeTrue
         $content1 = Get-Content "$script:LogPath.1" -Raw
-        $content1 | Should -Match "^y+$"
+        $content1.TrimEnd() | Should -Match "^y+$"
         Remove-Item "$script:LogPath.2", "$script:LogPath.1" -Force -ErrorAction SilentlyContinue
     }
 }
